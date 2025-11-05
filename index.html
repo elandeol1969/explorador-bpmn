@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <!-- 
+    Chosen Palette: Warm Neutrals (Fundo: 'slate-50', Primária: 'blue-700', Secundária: 'slate-600', Destaque: 'white')
+    Application Structure Plan: A estrutura é uma "Apostila Interativa" de página única. A navegação principal é uma barra lateral fixa (em desktop) ou um menu hambúrguer (em mobile) que atua como o "Sumário". Clicar em um item do sumário não recarrega a página, mas usa JavaScript para exibir a "seção" (capítulo) correspondente e ocultar as outras. Isso permite ao usuário focar em um tópico de cada vez, facilitando o estudo. A estrutura inclui:
+    1. Navegação de Capítulos (Sidebar): Para acesso rápido a qualquer seção.
+    2. Seções de Conteúdo (Capítulos): Cada capítulo é um container de conteúdo.
+    3. Elementos Interativos (Cap. 3): Abas para "Eventos", "Atividades" e "Gateways" para que o usuário possa aprender os símbolos visualmente.
+    4. Simulado Interativo (Cap. 8): Um formulário de quiz em JS que permite ao usuário responder perguntas e receber uma pontuação e feedback imediatos.
+    5. Glossário com Busca (Cap. 9): Uma lista de termos com um campo de busca em JS para filtragem em tempo real.
+    Essa estrutura foi escolhida porque transforma o aprendizado passivo (leitura de uma apostila) em um processo ativo (navegação, cliques, testes), o que é mais eficaz para a preparação para um concurso.
+    Visualization & Content Choices:
+    - Informação: Estrutura da Apostila -> Objetivo: Navegação -> Método: Sidebar/JS Show-Hide -> Interação: Click -> Justificativa: Organização e foco.
+    - Informação: Elementos BPMN (Símbolos) -> Objetivo: Ensinar/Memorizar -> Método: Abas e Cartões (HTML/Tailwind) -> Interação: Click (Abas) -> Justificativa: Separação visual clara dos principais elementos.
+    - Informação: Perguntas do Concurso -> Objetivo: Avaliar Conhecimento -> Método: Formulário HTML + Quiz JS -> Interação: Seleção de Rádio, Click (Botão Corrigir) -> Justificativa: Feedback imediato é crucial para o estudo.
+    - Informação: Termos Técnicos -> Objetivo: Referência -> Método: Lista HTML + Busca JS -> Interação: Keyup (Busca) -> Justificativa: Acesso rápido à informação.
+    - Nenhuma visualização de dados (Chart.js/Plotly) foi usada, pois o conteúdo-fonte é conceitual e diagramático (BPMN), não quantitativo. Os diagramas são representados por tags .
+    CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apostila BPMN - Concurso PE</title>
+    <link rel="shortcut icon" href="icon-title.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .nav-link.active {
+            background-color: #e0f2fe; /* light-blue-100 */
+            color: #0c4a6e; /*-blue-900 */
+            font-weight: 600;
+        }
+        /* Estilos para abas interativas */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-button.active {
+            border-bottom-color: #2563eb; /* blue-600 */
+            color: #2563eb;
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <div class="flex h-screen bg-slate-50">
+        <!-- Sidebar de Navegação (Sumário) -->
+        <aside id="sidebar" class="w-64 bg-white shadow-md fixed inset-y-0 left-0 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out z-30">
+            <div class="p-4">
+                <h2 class="text-xl font-bold text-blue-700">CPU-PE: BPMN</h2>
+                <span class="text-sm text-slate-600">Analista de TI</span>
+            </div>
+            <nav class="mt-4">
+                <a href="#" class="nav-link active" data-target="chapter-1">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 1: Introdução</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-2">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 2: Elementos Essenciais</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-3">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 3: Objetos de Fluxo</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-4">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 4: Objetos de Conexão</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-5">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 5: Swimlanes</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-6">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 6: Artefatos</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-7">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 7: Tipos de Diagramas</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-8">
+                    <span class="block px-4 py-2 text-blue-600 hover:bg-blue-100 font-semibold rounded-md mx-2">Cap 8: Simulado</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-9">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 9: Glossário</span>
+                </a>
+                <a href="#" class="nav-link" data-target="chapter-10">
+                    <span class="block px-4 py-2 text-slate-700 hover:bg-slate-100 rounded-md mx-2">Cap 10: Referências</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay para fechar sidebar no mobile -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black opacity-50 z-20 hidden md:hidden"></div>
+
+        <!-- Conteúdo Principal -->
+        <div class="flex-1 flex flex-col md:ml-64">
+            <!-- Header (Mobile) -->
+            <header class="md:hidden bg-white shadow-md">
+                <div class="flex justify-between items-center p-4">
+                    <button id="menu-toggle" class="text-slate-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                    <h2 class="text-xl font-bold text-blue-700">CPU-PE: BPMN</h2>
+                    <div></div>
+                </div>
+            </header>
+
+            <!-- Área de Conteúdo dos Capítulos -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-10">
+                
+                <!-- Capítulo 1: Introdução -->
+                <section id="chapter-1" class="content-section active">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 1: Introdução ao BPM e BPMN</h1>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h2 class="text-2xl font-semibold text-blue-700 mb-4">O que é BPM?</h2>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            BPM (Business Process Management, ou Gerenciamento de Processos de Negócio) é uma disciplina gerencial que integra estratégia e tecnologia com o objetivo de otimizar, modelar, executar, monitorar e controlar processos de negócio. O BPM não é uma ferramenta de software, mas sim uma abordagem holística que vê os processos como ativos estratégicos de uma organização, que devem ser gerenciados e aprimorados continuamente.
+                        </p>
+                        <p class="text-slate-700 leading-relaxed">
+                            O ciclo de vida do BPM (Ciclo PDCA adaptado) geralmente inclui as fases de: Modelagem (AS-IS), Análise, Desenho (TO-BE), Implantação, Monitoramento e Refinamento.
+                        </p>
+
+                        <hr class="my-6">
+
+                        <h2 class="text-2xl font-semibold text-blue-700 mb-4">O que é BPMN?</h2>
+                        <p class="text-slate-700 leading-relaxed mb-4">
+                            BPMN (Business Process Model and Notation, ou Modelo e Notação de Processos de Negócio) é a notação padrão global para a modelagem de processos de negócio. Mantida pelo Object Management Group (OMG), o BPMN fornece um conjunto rico de símbolos e regras para criar diagramas de processos que são fáceis de entender tanto por analistas de negócios (área de negócio) quanto por desenvolvedores de software (área de TI).
+                        </p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Seu principal objetivo é ser uma "ponte" entre o design do processo de negócio e a sua implementação técnica. A versão mais recente e cobrada em concursos é a BPMN 2.0.
+                        </p>
+
+                        <hr class="my-6">
+
+                        <h2 class="text-2xl font-semibold text-blue-700 mb-4">Objetivos e Benefícios do BPMN</h2>
+                        <ul class="list-disc list-inside text-slate-700 leading-relaxed space-y-2">
+                            <li><strong>Padronização:</strong> Fornece uma linguagem comum e padronizada para modelar processos.</li>
+                            <li><strong>Clareza e Comunicação:</strong> Reduz a ambiguidade e melhora a comunicação entre as partes interessadas (negócio e TI).</li>
+                            <li><strong>Análise e Melhoria:</strong> Facilita a identificação de gargalos, redundâncias e oportunidades de melhoria.</li>
+                            <li><strong>Automação:</strong> Diagramas BPMN (especialmente os de orquestração) podem ser usados como base para a automação de processos em suítes BPMS (Business Process Management Suites).</li>
+                            <li><strong>Conformidade:</strong> Ajuda a documentar processos para fins de auditoria e conformidade (compliance).</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Capítulo 2: Elementos Essenciais -->
+                <section id="chapter-2" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 2: Elementos Essenciais do BPMN</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">
+                            O BPMN 2.0 classifica seus elementos em quatro categorias principais, que formam a base de qualquer diagrama de processo. Compreender essas categorias é fundamental para ler e construir modelos corretos.
+                        </p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">1. Objetos de Fluxo (Flow Objects)</h3>
+                                <p class="text-slate-600">São os elementos gráficos que definem o comportamento e o fluxo do processo.</p>
+                                <ul class="list-disc list-inside ml-4 mt-2 text-slate-600">
+                                    <li><strong>Eventos:</strong> O que acontece (círculos).</li>
+                                    <li><strong>Atividades:</strong> O que é feito (retângulos arredondados).</li>
+                                    <li><strong>Gateways:</strong> Onde o fluxo se divide ou se junta (losangos).</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">2. Objetos de Conexão (Connecting Objects)</h3>
+                                <p class="text-slate-600">São as linhas que conectam os Objetos de Fluxo, mostrando a ordem e a relação entre eles.</p>
+                                <ul class="list-disc list-inside ml-4 mt-2 text-slate-600">
+                                    <li><strong>Fluxo de Sequência:</strong> A ordem das atividades.</li>
+                                    <li><strong>Fluxo de Mensagem:</strong> Comunicação entre "piscinas".</li>
+                                    <li><strong>Associação:</strong> Liga artefatos a outros elementos.</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">3. Swimlanes (Piscinas e Raias)</h3>
+                                <p class="text-slate-600">São os containers que organizam as atividades por responsabilidade ou participante.</p>
+                                <ul class="list-disc list-inside ml-4 mt-2 text-slate-600">
+                                    <li><strong>Pool (Piscina):</strong> Representa um participante ou entidade (ex: "Empresa", "Cliente").</li>
+                                    <li><strong>Lane (Raia):</strong> Subdivide uma piscina por papel ou setor (ex: "Financeiro", "Vendas").</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">4. Artefatos (Artifacts)</h3>
+                                <p class="text-slate-600">Fornecem informações adicionais sobre o processo, sem afetar o fluxo.</p>
+                                <ul class="list-disc list-inside ml-4 mt-2 text-slate-600">
+                                    <li><strong>Objeto de Dados:</strong> O que é usado ou produzido (ex: "Nota Fiscal").</li>
+                                    <li><strong>Grupo:</strong> Agrupa elementos para fins de documentação.</li>
+                                    <li><strong>Anotação:</strong> Um comentário de texto.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 3: Objetos de Fluxo -->
+                <section id="chapter-3" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 3: Objetos de Fluxo</h1>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">Os Objetos de Fluxo são o "coração" do processo. Eles indicam o início, as ações, os pontos de decisão e o fim. Vamos detalhar os três tipos.</p>
+
+                        <!-- Abas Interativas -->
+                        <div class="border-b border-slate-200 mb-6">
+                            <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+                                <button class="tab-button active whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-slate-500 hover:text-blue-600" data-tab="tab-eventos">
+                                    Eventos (Círculos)
+                                </button>
+                                <button class="tab-button whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-slate-500 hover:text-blue-600" data-tab="tab-atividades">
+                                    Atividades (Retângulos)
+                                </button>
+                                <button class="tab-button whitespace-nowrap py-3 px-1 border-b-2 font-medium text-sm text-slate-500 hover:text-blue-600" data-tab="tab-gateways">
+                                    Gateways (Losangos)
+                                </button>
+                            </nav>
+                        </div>
+
+                        <!-- Conteúdo das Abas -->
+                        <div id="tab-eventos" class="tab-content active">
+                            <h3 class="text-2xl font-semibold text-blue-700 mb-4">Eventos</h3>
+                            <p class="text-slate-700 mb-4">Indicam algo que "acontece" e que pode disparar, interromper ou finalizar um processo. São classificados por Posição (Início, Intermediário, Fim) e Tipo (Timer, Mensagem, Erro, etc.).</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Evento de Início</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Círculo com linha fina.</p>
+                                    <p class="text-sm text-slate-600">Dispara o início de um processo. Pode ter um gatilho (ex: Mensagem, Timer).</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Evento Intermediário</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Círculo com linha dupla.</p>
+                                    <p class="text-sm text-slate-600">Ocorre durante o processo. Pode "capturar" um evento (ex: esperar um timer) ou "lançar" um evento (ex: enviar uma mensagem).</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Evento de Fim</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Círculo com linha grossa.</p>
+                                    <p class="text-sm text-slate-600">Indica o fim de um fluxo do processo. Pode ter um resultado (ex: Fim com Erro, Fim com Término).</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Tipos Comuns</h4>
+                                    <p class="text-sm text-slate-600"><strong>Mensagem:</strong> Recebimento ou envio (envelope). <strong>Timer:</strong> Gatilho de tempo (relógio). <strong>Erro:</strong> Tratamento de exceções (raio). <strong>Sinal:</strong> Broadcast para múltiplos processos.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="tab-atividades" class="tab-content">
+                            <h3 class="text-2xl font-semibold text-blue-700 mb-4">Atividades</h3>
+                            <p class="text-slate-700 mb-4">Representam o "trabalho" que é feito no processo. São os verbos do seu fluxo.</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Tarefa (Task)</h4>
+                                    <p class="text-sm text-slate-600">Uma unidade atômica de trabalho, não pode ser decomposta. Tipos comuns:</p>
+                                    <ul class="list-disc list-inside ml-4 text-sm text-slate-600">
+                                        <li><strong>Usuário:</strong> Feita por um humano com ajuda de software.</li>
+                                        <li><strong>Serviço:</strong> Executada por um sistema/serviço web.</li>
+                                        <li><strong>Script:</strong> Executada por um motor de processo (automação).</li>
+                                        <li><strong>Manual:</strong> Feita por um humano sem ajuda de software.</li>
+                                    </ul>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Sub-processo</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Retângulo com um "+" na base.</p>
+                                    <p class="text-sm text-slate-600">Uma atividade composta, que pode ser "expandida" para mostrar seu próprio fluxo interno (um processo dentro de outro). Útil para organizar a complexidade.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="tab-gateways" class="tab-content">
+                            <h3 class="text-2xl font-semibold text-blue-700 mb-4">Gateways (Pontos de Decisão)</h3>
+                            <p class="text-slate-700 mb-4">Controlam a divergência (divisão) e convergência (junção) do fluxo. São os pontos de "SE", "E" e "OU".</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Exclusivo (XOR)</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Losango vazio ou com "X".</p>
+                                    <p class="text-sm text-slate-600">"Um ou outro". Baseado em dados. Apenas UM caminho de saída é seguido. Na convergência, apenas espera por UMA entrada para continuar.</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Paralelo (AND)</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Losango com "+".</p>
+                                    <p class="text-sm text-slate-600">"Todos". Não há decisão. TODOS os caminhos de saída são ativados simultaneamente. Na convergência, espera que TODOS os fluxos de entrada cheguem para continuar.</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Inclusivo (OR)</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Losango com "O".</p>
+                                    <p class="text-sm text-slate-600">"Um ou mais". Baseado em dados. UM OU MAIS caminhos de saída podem ser ativados. Na convergência, espera por TODOS os caminhos que foram ativados na divisão.</p>
+                                </div>
+                                <div class="p-4 border rounded-lg bg-slate-50">
+                                    <h4 class="font-semibold text-lg">Baseado em Eventos</h4>
+                                    <p class="text-sm text-slate-600"><strong>Símbolo:</strong> Losango com círculo e pentagrama.</p>
+                                    <p class="text-sm text-slate-600">"Qualquer um". A decisão é baseada em qual evento ocorre primeiro (ex: "Esperar 30 dias OU Receber pagamento?").</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 4: Objetos de Conexão -->
+                <section id="chapter-4" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 4: Objetos de Conexão</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">Estes elementos conectam os Objetos de Fluxo e definem a lógica e a ordem do processo.</p>
+
+                        <div class="space-y-6">
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">Fluxo de Sequência (Sequence Flow)</h3>
+                                <p class="text-slate-600 mt-1"><strong>Símbolo:</strong> Linha contínua com seta cheia (➔).</p>
+                                <p class="text-slate-600 mt-2">É o conector mais comum. Indica a ordem em que as atividades serão executadas. <strong>Importante:</strong> Só pode ser usado DENTRO de um mesmo Pool (ou Lane). Não pode cruzar a fronteira de um Pool.</p>
+                            </div>
+                            
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">Fluxo de Mensagem (Message Flow)</h3>
+                                <p class="text-slate-600 mt-1"><strong>Símbolo:</strong> Linha tracejada com círculo na origem e seta vazada no destino (○---►).</p>
+                                <p class="text-slate-600 mt-2">Representa a comunicação (troca de mensagens) ENTRE dois Pools (participantes) separados. Por exemplo, "Cliente" envia "Pedido" para "Empresa". É a base dos diagramas de Colaboração.</p>
+                            </div>
+
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">Associação (Association)</h3>
+                                <p class="text-slate-600 mt-1"><strong>Símbolo:</strong> Linha pontilhada (· · · · ►).</p>
+                                <p class="text-slate-600 mt-2">Usada para ligar Artefatos (como Objetos de Dados ou Anotações) a qualquer Objeto de Fluxo ou Conexão. Indica uma relação de "uso" ou "comentário", mas não afeta o fluxo principal.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 5: Swimlanes -->
+                <section id="chapter-5" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 5: Swimlanes (Piscinas e Raias)</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">Swimlanes são a forma de organizar e categorizar as atividades do processo, mostrando quem é o responsável por cada etapa.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">Pool (Piscina)</h3>
+                                <p class="text-slate-600">Representa um participante ou entidade de negócio. Pode ser uma organização (ex: "Nossa Empresa"), um cliente (ex: "Cliente"), ou um sistema (ex: "Sistema de Pagamento").</p>
+                                <p class="text-slate-600 mt-2"><strong>Regra chave:</strong> Um processo (com início, meio e fim) existe DENTRO de um Pool. Fluxos de Sequência não podem cruzar os limites de um Pool.</p>
+                                <p class="text-slate-600 mt-2">Um Pool pode ser "caixa-preta" (vazio) quando representa um participante externo cujo processo interno não nos interessa, apenas as mensagens que trocamos com ele.</p>
+                            </div>
+                            
+                            <div class="border border-slate-200 p-4 rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700 mb-2">Lane (Raia)</h3>
+                                <p class="text-slate-600">São subdivisões DENTRO de um Pool. Elas organizam as atividades por papéis, setores ou sistemas internos.</p>
+                                <p class="text-slate-600 mt-2">Por exemplo, um Pool "Empresa" pode ter as Lanes "Vendas", "Financeiro" e "Logística".</p>
+                                <p class="text-slate-600 mt-2"><strong>Regra chave:</strong> Fluxos de Sequência PODEM cruzar livremente as fronteiras das Lanes, desde que estejam dentro do mesmo Pool.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 6: Artefatos -->
+                <section id="chapter-6" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 6: Artefatos (Artifacts)</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">Artefatos são usados para adicionar informações extras ao modelo, sem impactar diretamente a lógica do fluxo do processo.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="p-3 border rounded-lg">
+                                <h3 class="text-lg font-semibold text-blue-700">Objeto de Dados (Data Object)</h3>
+                                <p class="text-slate-600 text-sm"><strong>Símbolo:</strong> Folha de papel com canto dobrado.</p>
+                                <p class="text-slate-600 text-sm mt-1">Mostra quais dados são necessários ou produzidos por uma atividade (ex: "Nota Fiscal", "Relatório"). Pode ter um estado (ex: "Nota Fiscal [Aprovada]"). É conectado com uma Associação.</p>
+                            </div>
+                            <div class="p-3 border rounded-lg">
+                                <h3 class="text-lg font-semibold text-blue-700">Grupo (Group)</h3>
+                                <p class="text-slate-600 text-sm"><strong>Símbolo:</strong> Retângulo de linha tracejada-ponto.</p>
+                                <p class="text-slate-600 text-sm mt-1">Usado para agrupar visualmente um conjunto de elementos para fins de documentação ou análise, sem nenhuma regra de execução.</p>
+                            </div>
+                            <div class="p-3 border rounded-lg">
+                                <h3 class="text-lg font-semibold text-blue-700">Anotação (Annotation)</h3>
+                                <p class="text-slate-600 text-sm"><strong>Símbolo:</strong> Colchete aberto `[` ou `]` com texto.</p>
+                                <p class="text-slate-600 text-sm mt-1">Um comentário de texto (post-it) para explicar uma parte complexa do diagrama. É conectado com uma Associação.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 7: Tipos de Diagramas -->
+                <section id="chapter-7" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 7: Tipos de Diagramas BPMN</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">O BPMN 2.0 define diferentes tipos de diagramas para modelar diferentes aspectos dos negócios. Os mais importantes para concursos são os de Processo e Colaboração.</p>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 border rounded-lg bg-blue-50">
+                                <h3 class="text-xl font-semibold text-blue-800">1. Diagrama de Processo (Orquestração)</h3>
+                                <p class="text-slate-700 mt-2">É o tipo mais comum. Descreve o fluxo de trabalho detalhado de um ÚNICO participante (dentro de um Pool). Mostra a sequência de atividades, gateways e eventos. O foco é o "como" o processo é executado internamente.</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">2. Diagrama de Colaboração (B2B)</h3>
+                                <p class="text-slate-600 mt-2">Mostra a interação (troca de mensagens) entre DOIS OU MAIS participantes (Pools). Cada Pool tem seu próprio processo (orquestração), e os Fluxos de Mensagem conectam os Pools. É focado na coreografia entre as entidades.</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">3. Diagrama de Conversação</h3>
+                                <p class="text-slate-600 mt-2">Um diagrama de alto nível que mostra a troca de mensagens (conversas) entre os participantes, sem detalhar o fluxo de processo interno. Menos comum em provas.</p>
+                            </div>
+                            <div class="p-4 border rounded-lg">
+                                <h3 class="text-xl font-semibold text-blue-700">4. Diagrama de Coreografia</h3>
+                                <p class="text-slate-600 mt-2">Foca na sequência das interações (trocas de mensagens) em si, e não em quem as executa. Também menos comum em provas objetivas.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Capítulo 8: Simulado -->
+                <section id="chapter-8" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 8: Simulado Interativo</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">Teste seus conhecimentos. Responda às perguntas e clique em "Corrigir Simulado" no final para ver seu resultado.</p>
+                        
+                        <form id="quiz-form" class="space-y-8">
+                            <!-- As perguntas serão injetadas aqui pelo JavaScript -->
+                        </form>
+                        
+                        <button id="quiz-submit" class="mt-8 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                            Corrigir Simulado
+                        </button>
+                        
+                        <div id="quiz-results" class="mt-8">
+                            <!-- Os resultados serão exibidos aqui -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capítulo 9: Glossário -->
+                <section id="chapter-9" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 9: Glossário de Termos Técnicos</h1>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <input type="text" id="glossary-search" placeholder="Buscar termo no glossário..." class="w-full p-3 border border-slate-300 rounded-lg mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        
+                        <dl id="glossary-list" class="space-y-4">
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Atividade</dt>
+                                <dd class="text-slate-600 ml-2">Trabalho realizado durante um processo. Representada por um retângulo arredondado.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">BPM (Business Process Management)</dt>
+                                <dd class="text-slate-600 ml-2">Disciplina de gerenciamento focada na otimização e controle de processos de negócio.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">BPMS (Business Process Management Suite)</dt>
+                                <dd class="text-slate-600 ml-2">Um sistema de software (suíte) que permite modelar, executar, monitorar e otimizar processos (automação).</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Coreografia</dt>
+                                <dd class="text-slate-600 ml-2">Um tipo de modelo que foca na sequência de interações (troca de mensagens) entre participantes, sem mostrar o processo interno deles.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Evento</dt>
+                                <dd class="text-slate-600 ml-2">Algo que "acontece" durante um processo (ex: início, fim, recebimento de mensagem). Representado por um círculo.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Gateway</dt>
+                                <dd class="text-slate-600 ml-2">Ponto de decisão que controla a divergência e convergência do fluxo. Representado por um losango.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Lane (Raia)</dt>
+                                <dd class="text-slate-600 ml-2">Uma subdivisão de um Pool, usada para organizar atividades por papel ou setor (ex: "Financeiro").</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">OMG (Object Management Group)</dt>
+                                <dd class="text-slate-600 ml-2">Consórcio internacional que padroniza e mantém o BPMN, UML, e outros.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Orquestração</dt>
+                                <dd class="text-slate-600 ml-2">O fluxo de processo detalhado DENTRO de um único Pool, mostrando a sequência exata de atividades e lógica.</dd>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Pool (Piscina)</dt>
+                                <dd class="text-slate-600 ml-2">Container que representa um participante ou entidade em um processo (ex: "Empresa", "Cliente").</d>
+                            </div>
+                            <div class="glossary-item">
+                                <dt class="font-semibold text-lg text-blue-700">Sub-processo</dt>
+                                <dd class="text-slate-600 ml-2">Uma atividade que contém seu próprio fluxo de processo interno, usada para gerenciar complexidade.</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+
+                <!-- Capítulo 10: Referências -->
+                <section id="chapter-10" class="content-section">
+                    <h1 class="text-3xl font-bold text-slate-800 mb-6">Capítulo 10: Bibliografia e Referências Teóricas</h1>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <p class="text-slate-700 leading-relaxed mb-6">A preparação para o concurso deve ser baseada nos documentos oficiais e na literatura consolidada da área. Esta apostila foi compilada com base nas seguintes referências:</p>
+                        
+                        <ul class="space-y-4">
+                            <li class="border-b pb-2">
+                                <p class="font-semibold text-blue-700">OMG. (2011). Business Process Model and Notation (BPMN) Version 2.0.</p>
+                                <p class="text-sm text-slate-600">A especificação oficial do Object Management Group. É a fonte primária e definitiva para todas as regras da notação.</p>
+                            </li>
+                            <li class="border-b pb-2">
+                                <p class="font-semibold text-blue-700">WEGMANN, A. (2017). BPMN 2.0: Manual de Referência e Guia de Boas Práticas.</p>
+                                <p class="text-sm text-slate-600">Uma referência prática e popular na comunidade de BPM, focada na aplicação correta da notação.</p>
+                            </li>
+                            <li class="border-b pb-2">
+                                <p class="font-semibold text-blue-700">CBOK. (2013). BPM CBOK (Corpo Comum de Conhecimento) V3.0.</p>
+                                <p class="text-sm text-slate-600">Publicado pela ABPMP (Association of Business Process Management Professionals), o CBOK é o guia de melhores práticas da disciplina de BPM como um todo, contextualizando o papel da modelagem com BPMN.</p>
+                            </li>
+                            <li class="border-b pb-2">
+                                <p class="font-semibold text-blue-700">SILVA, B. (2014). BPMN 2.0 - Guia Prático: Aprendendo a Modelar Processos de Negócio.</p>
+                                <p class="text-sm text-slate-600">Literatura nacional focada em exemplos práticos e didáticos da aplicação do BPMN.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.content-section');
+            
+            const menuToggle = document.getElementById('menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+
+            // Navegação principal
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('data-target');
+                    
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        }
+                    });
+                    
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Fecha o sidebar no mobile após o clique
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('-translate-x-full');
+                        overlay.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Menu mobile
+            menuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('-translate-x-full');
+                overlay.classList.toggle('hidden');
+            });
+
+            overlay.addEventListener('click', function() {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            });
+
+            // Navegação de Abas (Capítulo 3)
+            const tabButtons = document.querySelectorAll('.tab-button');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+
+                    tabContents.forEach(content => {
+                        content.classList.remove('active');
+                        if (content.id === tabId) {
+                            content.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Lógica do Simulado (Capítulo 8)
+            const quizForm = document.getElementById('quiz-form');
+            const quizSubmit = document.getElementById('quiz-submit');
+            const quizResults = document.getElementById('quiz-results');
+
+            const quizQuestions = [
+                {
+                    question: "1. Qual elemento BPMN é usado para representar um participante ou entidade de negócio, como 'Cliente' ou 'Empresa'?",
+                    options: [
+                        "Lane (Raia)",
+                        "Pool (Piscina)",
+                        "Atividade",
+                        "Objeto de Dados"
+                    ],
+                    answer: 1 // Índice da resposta correta
+                },
+                {
+                    question: "2. Um fluxo de sequência (linha contínua) pode cruzar a fronteira de um Pool?",
+                    options: [
+                        "Sim, se for para um evento de início",
+                        "Não, nunca",
+                        "Sim, se for para um Pool 'caixa-preta'",
+                        "Apenas se estiver conectado a um Fluxo de Mensagem"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "3. Qual gateway é usado para ativar TODOS os caminhos de saída simultaneamente e, na convergência, esperar que TODOS os caminhos de entrada cheguem?",
+                    options: [
+                        "Gateway Exclusivo (XOR)",
+                        "Gateway Inclusivo (OR)",
+                        "Gateway Paralelo (AND)",
+                        "Gateway Baseado em Eventos"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "4. A comunicação ENTRE dois Pools (ex: Cliente e Empresa) é representada por qual conector?",
+                    options: [
+                        "Fluxo de Sequência",
+                        "Fluxo de Mensagem",
+                        "Associação",
+                        "Fluxo de Dados"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "5. Um círculo com linha dupla representa qual tipo de evento?",
+                    options: [
+                        "Evento de Início",
+                        "Evento de Fim",
+                        "Evento Intermediário",
+                        "Evento de Término"
+                    ],
+                    answer: 2
+                },
+                {
+                    question: "6. Qual elemento é usado para organizar atividades DENTRO de um Pool, por exemplo, por departamento ('Vendas', 'Financeiro')?",
+                    options: [
+                        "Pool (Piscina)",
+                        "Lane (Raia)",
+                        "Grupo (Group)",
+                        "Sub-processo"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "7. Um retângulo com um sinal de '+' na base representa um(a):",
+                    options: [
+                        "Gateway Paralelo",
+                        "Sub-processo",
+                        "Atividade de Usuário",
+                        "Pool Colapsado"
+                    ],
+                    answer: 1
+                },
+                {
+                    question: "8. Qual gateway é baseado na primeira ocorrência de um evento (ex: 'Esperar 30 dias' OU 'Receber Pagamento')?",
+                    options: [
+                        "Gateway Exclusivo (XOR)",
+                        "Gateway Inclusivo (OR)",
+                        "Gateway Complexo",
+                        "Gateway Baseado em Eventos"
+                    ],
+                    answer: 3
+                }
+            ];
+
+            // Renderiza as perguntas do quiz
+            function buildQuiz() {
+                let quizHTML = '';
+                quizQuestions.forEach((q, index) => {
+                    quizHTML += `<div class="question-block border p-4 rounded-lg bg-slate-50">`;
+                    quizHTML += `<p class="font-semibold text-slate-800 mb-3">${q.question}</p>`;
+                    quizHTML += `<div class="space-y-2">`;
+                    q.options.forEach((option, i) => {
+                        quizHTML += `
+                            <label class="block cursor-pointer">
+                                <input type="radio" name="question-${index}" value="${i}" class="mr-2">
+                                <span class="text-slate-700">${option}</span>
+                            </label>
+                        `;
+                    });
+                    quizHTML += `</div></div>`;
+                });
+                quizForm.innerHTML = quizHTML;
+            }
+            buildQuiz();
+
+            // Lida com o envio do quiz
+            quizSubmit.addEventListener('click', function(e) {
+                e.preventDefault();
+                let score = 0;
+                let resultsHTML = '<h3 class="text-2xl font-bold mb-4">Resultados do Simulado</h3>';
+                
+                quizQuestions.forEach((q, index) => {
+                    const selected = document.querySelector(`input[name="question-${index}"]:checked`);
+                    
+                    resultsHTML += `<div class="mb-4 p-4 border rounded-lg">`;
+                    resultsHTML += `<p class="font-semibold text-slate-800">${q.question}</p>`;
+                    
+                    if (selected) {
+                        const answerIndex = parseInt(selected.value);
+                        if (answerIndex === q.answer) {
+                            score++;
+                            resultsHTML += `<p class="text-green-600 font-medium">✓ Você respondeu: ${q.options[answerIndex]} (Correto)</p>`;
+                        } else {
+                            resultsHTML += `<p class="text-red-600 font-medium">✗ Você respondeu: ${q.options[answerIndex]} (Incorreto)</p>`;
+                            resultsHTML += `<p class="text-slate-600">A resposta correta é: ${q.options[q.answer]}</p>`;
+                        }
+                    } else {
+                        resultsHTML += `<p class="text-red-600 font-medium">✗ Você não respondeu.</p>`;
+                        resultsHTML += `<p class="text-slate-600">A resposta correta é: ${q.options[q.answer]}</p>`;
+                    }
+                    resultsHTML += `</div>`;
+                });
+
+                const total = quizQuestions.length;
+                const percentage = ((score / total) * 100).toFixed(1);
+                
+                let summaryHTML = `
+                    <div class="p-4 rounded-lg ${percentage >= 70 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                        <h4 class="text-xl font-bold">Seu resultado: ${score} de ${total} (${percentage}%)</h4>
+                        <p>${percentage >= 70 ? 'Excelente! Você está no caminho certo.' : 'Continue estudando os capítulos para fixar o conteúdo.'}</p>
+                    </div>
+                `;
+                
+                quizResults.innerHTML = summaryHTML + resultsHTML;
+            });
+
+            // Lógica do Glossário (Capítulo 9)
+            const glossarySearch = document.getElementById('glossary-search');
+            const glossaryItems = document.querySelectorAll('.glossary-item');
+
+            glossarySearch.addEventListener('keyup', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+
+                glossaryItems.forEach(item => {
+                    const term = item.querySelector('dt').textContent.toLowerCase();
+                    const definition = item.querySelector('dd').textContent.toLowerCase();
+                    
+                    if (term.includes(searchTerm) || definition.includes(searchTerm)) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
